@@ -11,6 +11,7 @@ export default function index() {
       <Link href="/studentList" style={styles.link}>4. Student List (FlatList)</Link>
       <Link href="/studentAPI" style={styles.link}>5. Student จาก API</Link>
       <Link href="/profile" style={styles.link}>6. Profile</Link>
+      <Link href="/cale" style={styles.link}>7. Calculator</Link>
     </View>
   )
 }
