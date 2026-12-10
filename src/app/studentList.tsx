@@ -1,29 +1,31 @@
-import { StyleSheet, Text, View } from 'react-native'
+import { FlatList, StyleSheet, Text, View } from 'react-native'
+type Students = { id: number; name: string; age: number; majer: string; }
+
+const students: Students[] = [
+  { id: 101, name: "Somchai", age: 18, majer: "Infromation Technology" },
+  { id: 102, name: "Somsri", age: 19, majer: "Infromation Technology" },
+  { id: 103, name: "Anan", age: 18, majer: "Accounting" },
+]
+
 
 export default function studentList() {
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Page Student List (FlatList)</Text>
-      <Text style={styles.subtitle}>My First App</Text>
-    </View>
+    <FlatList
+      data={students}
+      keyExtractor={(item) => item.id.toString()}
+      contentContainerStyle={styles.list}
+      renderItem={({ item }) => (
+        <View style={styles.card}>
+          <Text style={styles.name}>{item.name}</Text>
+          <Text> รหัส {item.id} . {item.majer}</Text>
+        </View>
+      )}
+    />
   )
 }
 
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        justifyContent: "center",
-        alignItems: "center",
-        backgroundColor: "#f1f5f9",
-    },
-    title: {
-        fontSize: 28,
-        fontWeight: "bold",
-        color: "#2563eb",
-    },
-    subtitle: {
-        fontSize: 18,
-        color: "#475569",
-        marginTop: 8,
-    }
-})
+  list: { padding: 16, gap: 12 },
+  card: { backgroundColor: "#fff", padding: 16, borderRadius: 12, elevation: 2 },
+  name: { fontSize: 18, fontWeight: "bold", color: "#2563eb" },
+});
