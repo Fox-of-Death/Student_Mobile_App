@@ -15,3 +15,11 @@ export type Student = {
     age: number;
     major: string;
 };
+exporo type item = {
+  id: number;
+  title: string;
+  price: number;
+  category: string;
+  rating: number;
+  thumbnail: string;
+}
