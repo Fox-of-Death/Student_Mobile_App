@@ -1,107 +1,193 @@
-import { SHOP_API_URL } from "@/config";
-import { shop } from "@/types";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
-  ActivityIndicator,
-  FlatList,
-  StyleSheet,
+  View,
   Text,
   TextInput,
-  View,
+  TouchableOpacity,
+  StyleSheet,
 } from "react-native";
 
-export default function shopAPI() {
-  const [students, setStudents] = useState<Student[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState("");
-  const [search, setSearch] = useState("");
+export default function OrderScreen() {
+  const [priceText, setPriceText] = useState("");
+  const [qty, setQty] = useState(1);
 
-  const loadStudents = async (q: string) => {
-    // TODO 1
-    try {
-      setError("");
-      const url = q.trim()
-        ? SHOP_API_URL + "?search=" + encodeURIComponent(q.trim())
-        : SHOP_API_URL;
-      const res = await fetch(url);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      setStudents(data);
-    } catch (e) {
-      setError(
-        "Cannot connect to API. Check: API running, correct IP (not localhost), same Wi-Fi, Firewall allowed.",
-      );
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
-  };
-  // โหลดตอนเปิดหน้า และโหลดใหม่ทุกครั้งที่พิมพ์ค้นหา
-  useEffect(() => {
-    loadStudents(search);
-  }, [search]);
+  const unitPrice = parseFloat(priceText);
+  const validPrice = !Number.isNaN(unitPrice) && unitPrice > 0 ? unitPrice : 0;
+  const total = validPrice * qty;
 
-  // ท 3 : ดึงหน้าจอลงเพื่อโหลดใหม่
-  const onRefresh = () => {
-    setRefreshing(true);
-    loadStudents(search);
+  const decreaseQty = () => {
+    setQty((prev) => (prev > 1 ? prev - 1 : 1));
   };
 
-  if (loading) return <ActivityIndicator size="large" style={{ flex: 1 }} />;
-  if (error) return <Text style={styles.error}>{error}</Text>;
+  const increaseQty = () => {
+    setQty((prev) => prev + 1);
+  };
+
+  const resetOrder = () => {
+    setPriceText("");
+    setQty(1);
+  };
 
   return (
-    <FlatList
-      style={styles.container}
-      data={students}
-      keyExtractor={(item) => item.id.toString()}
-      contentContainerStyle={styles.list}
-      refreshing={refreshing}
-      onRefresh={onRefresh}
-      keyboardShouldPersistTaps="handled"
-      ListHeaderComponent={
-        <View style={{ gap: 12 }}>
-          <TextInput
-            style={styles.search}
-            placeholder="ค้นหาจากชื่อ..."
-            value={search}
-            onChangeText={setSearch}
-          />
-          {error ? (
-            <Text style={styles.error}>{error}</Text>
-          ) : (
-            <Text style={styles.count}>พบ {students.length} คน</Text>
-          )}
-        </View>
-      }
-      ListEmptyComponent={
-        error ? undefined : <Text style={styles.empty}>ไม่พบนักศึกษา</Text>
-      }
-      renderItem={({ item }) => (
+    <View style={styles.screen}>
+
+      <View style={styles.content}>
         <View style={styles.card}>
-          <Text style={styles.name}>{item.name}</Text>
-          <Text>รหัส: {item.id}</Text>
-          <Text>อายุ: {item.age}</Text>
-          <Text>สาขา: {item.major}</Text>
+          <Text style={styles.label}>ราคาต่อหน่วย</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="กรอกราคาสินค้า..."
+            keyboardType="numeric"
+            value={priceText}
+            onChangeText={setPriceText}
+          />
+
+          <Text style={styles.label}>จำนวน</Text>
+          <View style={styles.qtyRow}>
+            <TouchableOpacity
+              style={styles.qtyButton}
+              onPress={decreaseQty}
+              activeOpacity={0.8}
+            >
+              <Text style={styles.qtyButtonText}>-</Text>
+            </TouchableOpacity>
+
+            <Text style={styles.qtyValue}>{qty}</Text>
+
+            <TouchableOpacity
+              style={styles.qtyButton}
+              onPress={increaseQty}
+              activeOpacity={0.8}
+            >
+              <Text style={styles.qtyButtonText}>+</Text>
+            </TouchableOpacity>
+          </View>
+
+          <View style={styles.summaryBox}>
+            <Text style={styles.summarySub}>
+              ราคา {validPrice.toFixed(2)} x {qty} ชิ้น
+            </Text>
+            <Text style={styles.totalText}>ยอดเงินรวม: {total.toFixed(2)}</Text>
+          </View>
+
+          <TouchableOpacity
+            style={styles.resetButton}
+            onPress={resetOrder}
+            activeOpacity={0.8}
+          >
+            <Text style={styles.resetButtonText}>ล้างรายการ</Text>
+          </TouchableOpacity>
         </View>
-      )}
-    />
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#f1f5f9" },
-  list: { padding: 16, gap: 12 },
-  search: {
-    backgroundColor: "#fff",
-    borderRadius: 8,
-    padding: 10,
-    marginTop: 16,
+  screen: {
+    flex: 1,
+    backgroundColor: "#f1f5f9",
   },
-  count: { marginHorizontal: 16, marginTop: 12, color: "#475569" },
-  error: { margin: 24, color: "#dc2626", fontSize: 16 },
-  empty: { textAlign: "center", color: "#94a3b8", marginTop: 24 },
-  card: { backgroundColor: "#fff", borderRadius: 12, padding: 14 },
-  name: { fontSize: 18, fontWeight: "bold" },
+  headerBar: {
+    minHeight: 56,
+    backgroundColor: "#1e293b",
+    paddingHorizontal: 20,
+    justifyContent: "center",
+  },
+  headerTitle: {
+    color: "#ffffff",
+    fontSize: 20,
+    fontWeight: "bold",
+  },
+  content: {
+    flex: 1,
+    padding: 20,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  card: {
+    width: "100%",
+    maxWidth: 420,
+    backgroundColor: "#ffffff",
+    borderRadius: 20,
+    padding: 24,
+    gap: 12,
+    shadowColor: "#000000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 10,
+    elevation: 4,
+  },
+  label: {
+    fontSize: 15,
+    fontWeight: "600",
+    color: "#334155",
+  },
+  input: {
+    minHeight: 44,
+    borderWidth: 1,
+    borderColor: "#cbd5e1",
+    borderRadius: 10,
+    paddingHorizontal: 14,
+    fontSize: 16,
+    color: "#0f172a",
+    backgroundColor: "#f8fafc",
+  },
+  qtyRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginVertical: 4,
+  },
+  qtyButton: {
+    minWidth: 48,
+    minHeight: 44,
+    borderRadius: 10,
+    backgroundColor: "#2563eb",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  qtyButtonText: {
+    color: "#ffffff",
+    fontSize: 22,
+    fontWeight: "bold",
+  },
+  qtyValue: {
+    fontSize: 20,
+    fontWeight: "bold",
+    color: "#0f172a",
+    minWidth: 48,
+    textAlign: "center",
+  },
+  summaryBox: {
+    backgroundColor: "#f0fdf4",
+    borderWidth: 1,
+    borderColor: "#bbf7d0",
+    borderRadius: 12,
+    padding: 16,
+    marginTop: 6,
+    gap: 4,
+  },
+  summarySub: {
+    fontSize: 14,
+    color: "#15803d",
+  },
+  totalText: {
+    fontSize: 20,
+    fontWeight: "bold",
+    color: "#166534",
+  },
+  resetButton: {
+    minHeight: 44,
+    borderRadius: 10,
+    backgroundColor: "#e2e8f0",
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 4,
+  },
+  resetButtonText: {
+    color: "#334155",
+    fontSize: 15,
+    fontWeight: "600",
+  },
 });

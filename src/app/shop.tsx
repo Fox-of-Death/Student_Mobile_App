@@ -1,113 +1,105 @@
-import { useEffect, useState } from "react";
-import {
-  ActivityIndicator,
-  FlatList,
-  Image,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import { useRouter } from "expo-router";
 
-export default function ShopAPI() {
-  const [refreshing, setRefreshing] = useState(false);
-
-  useEffect(() => {
-  }, []);
-
-  const onRefresh = () => {
-    setRefreshing(true);
-  };
-
-  if (error && items.length === 0) {
-    return <Text style={styles.error}>{error}</Text>;
-  }
+export default function ShopScreen() {
+  const router = useRouter();
 
   return (
-    <FlatList
-      style={styles.container}
-      renderItem={() => {
-        return (
-          <View style={styles.card}>
-            <Text style={styles.name}>{title}</Text>
-            {product.category !== undefined && (
-              <Text style={styles.meta}>หมวดหมู่: {product.category}</Text>
-            )}
-            {product.rating !== undefined && (
-              <Text style={styles.meta}>คะแนน: {product.rating}</Text>
-            )}
-            {product.price !== undefined && (
-              <Text style={styles.price}>ราคา: ${product.price}</Text>
-            )}
+    <View style={styles.screen}>
+
+      <View style={styles.content}>
+        <View style={styles.card}>
+          <Text style={styles.shopName}>ร้านสวัสดิการ IT</Text>
+          <Text style={styles.info}>
+            เวลาเปิดร้าน: จันทร์ - ศุกร์ 08:30 - 16:30 น.
+          </Text>
+          <Text style={styles.info}>
+            ผู้ดูแล: นายวีรยุทธ เปลี่ยนแก้ว (รหัสนักศึกษา 68319010012)
+          </Text>
+
+          <View style={styles.buttonRow}>
+            <TouchableOpacity
+              style={[styles.button, styles.productsButton]}
+              onPress={() => router.push("/products")}
+              activeOpacity={0.8}
+            >
+              <Text style={styles.buttonText}>ดูสินค้า</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.button, styles.orderButton]}
+              onPress={() => router.push("/order")}
+              activeOpacity={0.8}
+            >
+              <Text style={styles.buttonText}>คิดเงิน</Text>
+            </TouchableOpacity>
           </View>
-        );
-      }}
-    />
+        </View>
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  loader: {
-    flex: 1,
-  },
-  container: {
+  screen: {
     flex: 1,
     backgroundColor: "#f1f5f9",
   },
-  list: {
-    padding: 16,
-    gap: 12,
-  },
-  header: {
-    gap: 10,
-    marginBottom: 4,
-  },
-  search: {
-    backgroundColor: "#ffffff",
-    borderRadius: 8,
-    padding: 12,
-    fontSize: 16,
-  },
-  count: {
-    color: "#475569",
-    fontSize: 14,
-  },
-  error: {
-    margin: 24,
-    color: "#dc2626",
-    fontSize: 16,
-  },
-  empty: {
-    textAlign: "center",
-    color: "#94a3b8",
-    marginTop: 24,
-    fontSize: 15,
+  content: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 20,
   },
   card: {
-    backgroundColor: "#ffffff",
-    borderRadius: 12,
-    padding: 14,
-    gap: 4,
-  },
-  image: {
     width: "100%",
-    height: 150,
-    borderRadius: 8,
-    marginBottom: 6,
-    backgroundColor: "#e2e8f0",
+    maxWidth: 420,
+    backgroundColor: "#ffffff",
+    borderRadius: 20,
+    padding: 24,
+    alignItems: "center",
+    shadowColor: "#000000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 10,
+    elevation: 4,
   },
-  name: {
-    fontSize: 18,
+  shopName: {
+    fontSize: 28,
     fontWeight: "bold",
     color: "#0f172a",
+    marginBottom: 10,
+    textAlign: "center",
   },
-  meta: {
-    fontSize: 14,
-    color: "#475569",
-  },
-  price: {
+  info: {
     fontSize: 15,
-    fontWeight: "600",
-    color: "#16a34a",
-    marginTop: 2,
+    color: "#475569",
+    marginBottom: 6,
+    textAlign: "center",
+  },
+  buttonRow: {
+    flexDirection: "row",
+    gap: 12,
+    width: "100%",
+    marginTop: 18,
+  },
+  button: {
+    flex: 1,
+    minHeight: 44,
+    paddingVertical: 10,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  productsButton: {
+    backgroundColor: "#0284c7",
+  },
+  orderButton: {
+    backgroundColor: "#16a34a",
+  },
+  buttonText: {
+    color: "#ffffff",
+    fontSize: 16,
+    fontWeight: "bold",
   },
 });

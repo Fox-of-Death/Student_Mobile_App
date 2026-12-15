@@ -7,7 +7,6 @@ import {
   Image,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from "react-native";
 
@@ -16,30 +15,16 @@ export default function ShopAPI() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
-  const [search, setSearch] = useState("");
 
-  const loadItems = async (q: string) => {
+  const loadItems = async () => {
     try {
       setError("");
-      const trimmed = q.trim();
-      const url = trimmed
-        ? `https://dummyjson.com/products/search?q=${encodeURIComponent(trimmed)}`
-        : SHOP_API_URL;
-
-      const res = await fetch(url);
+      const res = await fetch(SHOP_API_URL);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
       const raw = await res.json();
-      const list: item[] = Array.isArray(raw)
-        ? raw
-        : Array.isArray(raw?.products)
-          ? raw.products
-          : [];
-      setItems(list);
-    } catch (e) {
-      setError(
-        "Cannot connect to API. Check: API running, correct IP (not localhost), same Wi-Fi, Firewall allowed."
-      );
+      setItems(Array.isArray(raw) ? raw : raw?.products ?? []);
+    } catch {
+      setError("Cannot connect to API.");
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -47,18 +32,15 @@ export default function ShopAPI() {
   };
 
   useEffect(() => {
-    loadItems(search);
-  }, [search]);
+    loadItems();
+  }, []);
 
   const onRefresh = () => {
     setRefreshing(true);
-    loadItems(search);
+    loadItems();
   };
 
-  if (loading) {
-    return <ActivityIndicator size="large" style={styles.loader} />;
-  }
-
+  if (loading) return <ActivityIndicator size="large" style={styles.loader} />;
   if (error && items.length === 0) {
     return <Text style={styles.error}>{error}</Text>;
   }
@@ -66,42 +48,17 @@ export default function ShopAPI() {
   return (
     <FlatList
       style={styles.container}
-      data={items}
-      keyExtractor={(entry, index) =>
-        entry.id !== undefined ? entry.id.toString() : index.toString()
-      }
       contentContainerStyle={styles.list}
+      data={items}
+      keyExtractor={(entry, index) => entry.id?.toString() ?? index.toString()}
       refreshing={refreshing}
       onRefresh={onRefresh}
-      keyboardShouldPersistTaps="handled"
-      ListHeaderComponent={
-        <View style={styles.header}>
-          <TextInput
-            style={styles.search}
-            placeholder="ค้นหาชื่อสินค้า..."
-            value={search}
-            onChangeText={setSearch}
-          />
-          {error ? (
-            <Text style={styles.error}>{error}</Text>
-          ) : (
-            <Text style={styles.count}>พบ {items.length} รายการ</Text>
-          )}
-        </View>
-      }
-      ListEmptyComponent={
-        error ? undefined : <Text style={styles.empty}>ไม่พบสินค้า</Text>
-      }
       renderItem={({ item: product }) => {
         const title = product.title ?? product.name ?? "ไม่มีชื่อสินค้า";
         return (
           <View style={styles.card}>
             {Boolean(product.thumbnail) && (
-              <Image
-                source={{ uri: product.thumbnail }}
-                style={styles.image}
-                resizeMode="cover"
-              />
+              <Image source={{ uri: product.thumbnail }} style={styles.image} />
             )}
             <Text style={styles.name}>{title}</Text>
             {product.category !== undefined && (
@@ -132,30 +89,10 @@ const styles = StyleSheet.create({
     padding: 16,
     gap: 12,
   },
-  header: {
-    gap: 10,
-    marginBottom: 4,
-  },
-  search: {
-    backgroundColor: "#ffffff",
-    borderRadius: 8,
-    padding: 12,
-    fontSize: 16,
-  },
-  count: {
-    color: "#475569",
-    fontSize: 14,
-  },
   error: {
     margin: 24,
     color: "#dc2626",
     fontSize: 16,
-  },
-  empty: {
-    textAlign: "center",
-    color: "#94a3b8",
-    marginTop: 24,
-    fontSize: 15,
   },
   card: {
     backgroundColor: "#ffffff",
