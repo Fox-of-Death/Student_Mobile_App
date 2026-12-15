@@ -54,3 +54,7 @@ Join our community of developers creating universal apps.
 
 - [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
 - [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+
+
+## Figma URL
+https://www.figma.com/design/mZOgmmEJtjZg03olStONTJ/68319010012-Shop_Hansa?node-id=0-1&t=fYh8NuCCRJn1jIG7-1
