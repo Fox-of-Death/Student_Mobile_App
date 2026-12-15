@@ -1,19 +1,24 @@
 import { useState } from "react";
 import {
-  View,
+  StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
-  StyleSheet,
+  View,
 } from "react-native";
 
 export default function OrderScreen() {
   const [priceText, setPriceText] = useState("");
   const [qty, setQty] = useState(1);
 
-  const unitPrice = parseFloat(priceText);
-  const validPrice = !Number.isNaN(unitPrice) && unitPrice > 0 ? unitPrice : 0;
-  const total = validPrice * qty;
+  const trimmedPrice = priceText.trim();
+  const parsedPrice = Number(trimmedPrice);
+  const hasValidPrice =
+    trimmedPrice !== "" && !Number.isNaN(parsedPrice) && Number.isFinite(parsedPrice);
+
+  const subtotal = hasValidPrice ? parsedPrice * qty : 0;
+  const discount = hasValidPrice && subtotal >= 200 ? subtotal * 0.1 : 0;
+  const netTotal = subtotal - discount;
 
   const decreaseQty = () => {
     setQty((prev) => (prev > 1 ? prev - 1 : 1));
@@ -23,21 +28,20 @@ export default function OrderScreen() {
     setQty((prev) => prev + 1);
   };
 
-  const resetOrder = () => {
-    setPriceText("");
-    setQty(1);
-  };
-
   return (
     <View style={styles.screen}>
+      {/* แถบหัวเรื่อง */}
+      <View style={styles.headerBar}>
+        <Text style={styles.headerTitle}>Order</Text>
+      </View>
 
       <View style={styles.content}>
         <View style={styles.card}>
-          <Text style={styles.label}>ราคาต่อหน่วย</Text>
+          <Text style={styles.label}>ราคาต่อชิ้น</Text>
           <TextInput
             style={styles.input}
             placeholder="กรอกราคาสินค้า..."
-            keyboardType="numeric"
+            keyboardType="decimal-pad"
             value={priceText}
             onChangeText={setPriceText}
           />
@@ -45,11 +49,12 @@ export default function OrderScreen() {
           <Text style={styles.label}>จำนวน</Text>
           <View style={styles.qtyRow}>
             <TouchableOpacity
-              style={styles.qtyButton}
+              style={[styles.qtyButton, qty <= 1 && styles.qtyButtonDisabled]}
               onPress={decreaseQty}
+              disabled={qty <= 1}
               activeOpacity={0.8}
             >
-              <Text style={styles.qtyButtonText}>-</Text>
+              <Text style={styles.qtyButtonText}>−</Text>
             </TouchableOpacity>
 
             <Text style={styles.qtyValue}>{qty}</Text>
@@ -63,20 +68,32 @@ export default function OrderScreen() {
             </TouchableOpacity>
           </View>
 
-          <View style={styles.summaryBox}>
-            <Text style={styles.summarySub}>
-              ราคา {validPrice.toFixed(2)} x {qty} ชิ้น
-            </Text>
-            <Text style={styles.totalText}>ยอดเงินรวม: {total.toFixed(2)}</Text>
-          </View>
+          {!hasValidPrice ? (
+            <View style={styles.noticeBox}>
+              <Text style={styles.noticeText}>กรุณากรอกราคาสินค้า</Text>
+            </View>
+          ) : (
+            <View style={styles.summaryBox}>
+              <View style={styles.summaryRow}>
+                <Text style={styles.summaryLabel}>ยอดรวม</Text>
+                <Text style={styles.summaryValue}>{subtotal.toFixed(2)} บาท</Text>
+              </View>
 
-          <TouchableOpacity
-            style={styles.resetButton}
-            onPress={resetOrder}
-            activeOpacity={0.8}
-          >
-            <Text style={styles.resetButtonText}>ล้างรายการ</Text>
-          </TouchableOpacity>
+              <View style={styles.summaryRow}>
+                <Text style={styles.summaryLabel}>ส่วนลด (10% เมื่อครบ 200)</Text>
+                <Text style={styles.discountValue}>
+                  -{discount.toFixed(2)} บาท
+                </Text>
+              </View>
+
+              <View style={styles.divider} />
+
+              <View style={styles.summaryRow}>
+                <Text style={styles.netLabel}>ยอดสุทธิ</Text>
+                <Text style={styles.netValue}>{netTotal.toFixed(2)} บาท</Text>
+              </View>
+            </View>
+          )}
         </View>
       </View>
     </View>
@@ -147,6 +164,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  qtyButtonDisabled: {
+    backgroundColor: "#94a3b8",
+  },
   qtyButtonText: {
     color: "#ffffff",
     fontSize: 22,
@@ -159,35 +179,60 @@ const styles = StyleSheet.create({
     minWidth: 48,
     textAlign: "center",
   },
-  summaryBox: {
-    backgroundColor: "#f0fdf4",
+  noticeBox: {
+    backgroundColor: "#fef2f2",
     borderWidth: 1,
-    borderColor: "#bbf7d0",
+    borderColor: "#fecaca",
+    borderRadius: 12,
+    padding: 16,
+    alignItems: "center",
+    marginTop: 6,
+  },
+  noticeText: {
+    color: "#dc2626",
+    fontSize: 15,
+    fontWeight: "600",
+  },
+  summaryBox: {
+    backgroundColor: "#f8fafc",
+    borderWidth: 1,
+    borderColor: "#e2e8f0",
     borderRadius: 12,
     padding: 16,
     marginTop: 6,
-    gap: 4,
+    gap: 10,
   },
-  summarySub: {
-    fontSize: 14,
-    color: "#15803d",
-  },
-  totalText: {
-    fontSize: 20,
-    fontWeight: "bold",
-    color: "#166534",
-  },
-  resetButton: {
-    minHeight: 44,
-    borderRadius: 10,
-    backgroundColor: "#e2e8f0",
+  summaryRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
     alignItems: "center",
-    justifyContent: "center",
-    marginTop: 4,
   },
-  resetButtonText: {
-    color: "#334155",
+  summaryLabel: {
+    fontSize: 14,
+    color: "#475569",
+  },
+  summaryValue: {
     fontSize: 15,
     fontWeight: "600",
+    color: "#0f172a",
+  },
+  discountValue: {
+    fontSize: 15,
+    fontWeight: "600",
+    color: "#ea580c",
+  },
+  divider: {
+    height: 1,
+    backgroundColor: "#cbd5e1",
+  },
+  netLabel: {
+    fontSize: 16,
+    fontWeight: "bold",
+    color: "#0f172a",
+  },
+  netValue: {
+    fontSize: 20,
+    fontWeight: "bold",
+    color: "#16a34a",
   },
 });
