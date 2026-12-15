@@ -30,10 +30,6 @@ export default function OrderScreen() {
 
   return (
     <View style={styles.screen}>
-      {/* แถบหัวเรื่อง */}
-      <View style={styles.headerBar}>
-        <Text style={styles.headerTitle}>Order</Text>
-      </View>
 
       <View style={styles.content}>
         <View style={styles.card}>
@@ -104,17 +100,6 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: "#f1f5f9",
-  },
-  headerBar: {
-    minHeight: 56,
-    backgroundColor: "#1e293b",
-    paddingHorizontal: 20,
-    justifyContent: "center",
-  },
-  headerTitle: {
-    color: "#ffffff",
-    fontSize: 20,
-    fontWeight: "bold",
   },
   content: {
     flex: 1,
